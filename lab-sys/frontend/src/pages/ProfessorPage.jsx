@@ -30,11 +30,18 @@ function ProfessorPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
+      // --- CORREÇÃO 1: Conversão para Boolean antes de salvar ---
+      const dataToSend = {
+        ...formData,
+        status: formData.status === 'ativo' // Converte string para boolean
+      };
+
       if (editingId) {
-        await professorService.update(editingId, formData);
+        await professorService.update(editingId, dataToSend);
       } else {
-        await professorService.create(formData);
+        await professorService.create(dataToSend);
       }
+      
       setFormData({ nome: '', emailInstitucional: '', telefone: '', status: 'ativo' });
       setEditingId(null);
       fetchProfessores();
@@ -44,7 +51,11 @@ function ProfessorPage() {
   };
 
   const handleEdit = (professor) => {
-    setFormData(professor);
+    // --- CORREÇÃO 2: Conversão de volta para string ao editar ---
+    setFormData({
+      ...professor,
+      status: professor.status ? 'ativo' : 'inativo'
+    });
     setEditingId(professor._id);
   };
 
@@ -153,8 +164,9 @@ function ProfessorPage() {
                     <td>{professor.emailInstitucional}</td>
                     <td>{professor.telefone || '-'}</td>
                     <td>
-                      <span className={`status-badge ${professor.status === 'ativo' ? 'status-active' : 'status-inactive'}`}>
-                        {professor.status}
+                      {/* --- CORREÇÃO 3: Exibição correta do booleano --- */}
+                      <span className={`status-badge ${professor.status ? 'status-active' : 'status-inactive'}`}>
+                        {professor.status ? 'Ativo' : 'Inativo'}
                       </span>
                     </td>
                     <td>

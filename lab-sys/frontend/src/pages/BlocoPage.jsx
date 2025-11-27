@@ -31,9 +31,10 @@ function BlocoPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
+      // --- CORREÇÃO DE TIPO AQUI ---
       const dataToSend = {
         ...formData,
-        ordem: Number(formData.ordem)
+        ordem: Number(formData.ordem) // Importante: Converter para Número
       };
       
       if (editingId) {

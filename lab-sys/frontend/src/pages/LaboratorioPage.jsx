@@ -30,9 +30,11 @@ function LaboratorioPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
+      // --- CORREÇÃO DE TIPOS ---
       const dataToSend = {
         ...formData,
-        capacidade: Number(formData.capacidade)
+        capacidade: Number(formData.capacidade), // Garante que é número
+        status: formData.status === 'ativo'      // Converte para Boolean
       };
       
       if (editingId) {
@@ -40,6 +42,7 @@ function LaboratorioPage() {
       } else {
         await laboratorioService.create(dataToSend);
       }
+      
       setFormData({ nome: '', capacidade: '', localizacao: '', status: 'ativo' });
       setEditingId(null);
       fetchLaboratorios();
@@ -49,7 +52,11 @@ function LaboratorioPage() {
   };
 
   const handleEdit = (laboratorio) => {
-    setFormData(laboratorio);
+    // --- CORREÇÃO NA EDIÇÃO ---
+    setFormData({
+      ...laboratorio,
+      status: laboratorio.status ? 'ativo' : 'inativo' // Converte Boolean para String
+    });
     setEditingId(laboratorio._id);
   };
 
@@ -158,8 +165,9 @@ function LaboratorioPage() {
                     <td>{laboratorio.capacidade}</td>
                     <td>{laboratorio.localizacao || '-'}</td>
                     <td>
-                      <span className={`status-badge ${laboratorio.status === 'ativo' ? 'status-active' : 'status-inactive'}`}>
-                        {laboratorio.status}
+                      {/* --- CORREÇÃO NA VISUALIZAÇÃO --- */}
+                      <span className={`status-badge ${laboratorio.status ? 'status-active' : 'status-inactive'}`}>
+                        {laboratorio.status ? 'Ativo' : 'Inativo'}
                       </span>
                     </td>
                     <td>

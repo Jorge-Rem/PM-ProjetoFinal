@@ -56,10 +56,12 @@ function DisciplinaPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
+      // --- CORREÇÃO DE TIPOS AQUI ---
       const dataToSend = {
         ...formData,
-        cargaHoraria: Number(formData.cargaHoraria),
-        professorId: formData.professorId || null
+        cargaHoraria: Number(formData.cargaHoraria), // Converte para Número
+        professorId: formData.professorId || null,   // Envia null se estiver vazio
+        status: formData.status === 'ativo'          // Converte para Boolean
       };
       
       if (editingId) {
@@ -67,6 +69,7 @@ function DisciplinaPage() {
       } else {
         await disciplinaService.create(dataToSend);
       }
+      
       setFormData({ codigo: '', nome: '', cargaHoraria: '', cursoId: '', professorId: '', status: 'ativo' });
       setEditingId(null);
       fetchDisciplinas();
@@ -82,7 +85,7 @@ function DisciplinaPage() {
       cargaHoraria: disciplina.cargaHoraria,
       cursoId: disciplina.cursoId?._id || disciplina.cursoId,
       professorId: disciplina.professorId?._id || disciplina.professorId || '',
-      status: disciplina.status
+      status: disciplina.status ? 'ativo' : 'inativo' // Converte de volta para String
     });
     setEditingId(disciplina._id);
   };
@@ -228,8 +231,8 @@ function DisciplinaPage() {
                     <td>{disciplina.cursoId?.nome || '-'}</td>
                     <td>{disciplina.professorId?.nome || '-'}</td>
                     <td>
-                      <span className={`status-badge ${disciplina.status === 'ativo' ? 'status-active' : 'status-inactive'}`}>
-                        {disciplina.status}
+                      <span className={`status-badge ${disciplina.status ? 'status-active' : 'status-inactive'}`}>
+                        {disciplina.status ? 'Ativo' : 'Inativo'}
                       </span>
                     </td>
                     <td>

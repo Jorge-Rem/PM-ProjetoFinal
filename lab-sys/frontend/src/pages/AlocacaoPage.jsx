@@ -46,6 +46,7 @@ function AlocacaoPage() {
     }
   }, [formData.diaSemana, blocos]);
 
+  // Auto-preencher professor e curso ao selecionar disciplina
   useEffect(() => {
     if (formData.disciplinaId) {
       const disciplina = disciplinas.find(d => d._id === formData.disciplinaId);
@@ -107,6 +108,9 @@ function AlocacaoPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    
+    // --- REMOVIDA A VALIDAÇÃO DE BLOCOS VAZIOS ---
+    
     try {
       if (editingId) {
         await aulaService.update(editingId, formData);
@@ -128,10 +132,12 @@ function AlocacaoPage() {
       fetchAulas();
     } catch (error) {
       if (error.response && error.response.status === 409) {
-        setError(error.response.data.msg);
+        setError(error.response.data.msg); 
+      } else if (error.response && error.response.status === 400) {
+        setError(error.response.data.error || 'Dados inválidos.');
       } else {
         console.error('Erro ao salvar aula:', error);
-        setError('Erro ao salvar aula');
+        setError('Erro ao salvar aula. Verifique o console.');
       }
     }
   };
@@ -191,7 +197,7 @@ function AlocacaoPage() {
           </div>
           <div className="card-body">
             {error && (
-              <div style={{ color: 'red', marginBottom: '1rem', padding: '0.5rem', backgroundColor: '#ffe6e6', borderRadius: '5px' }}>
+              <div style={{ color: '#721c24', backgroundColor: '#f8d7da', padding: '10px', borderRadius: '5px', marginBottom: '15px', border: '1px solid #f5c6cb' }}>
                 {error}
               </div>
             )}
@@ -277,12 +283,13 @@ function AlocacaoPage() {
                   <label className="form-label">Blocos de Horário:</label>
                   <div className="checkbox-group">
                     {blocosFiltrados.map((bloco) => (
-                      <label key={bloco._id} style={{ display: 'flex', alignItems: 'center', marginBottom: '0.5rem' }}>
+                      <label key={bloco._id} style={{ display: 'flex', alignItems: 'center', marginBottom: '0.5rem', cursor: 'pointer' }}>
                         <input
                           type="checkbox"
                           className="form-checkbox"
                           checked={formData.blocos.includes(bloco._id)}
                           onChange={(e) => handleBlocoChange(bloco._id, e.target.checked)}
+                          style={{ marginRight: '8px' }}
                         />
                         {bloco.inicio} - {bloco.fim} ({bloco.turno})
                       </label>

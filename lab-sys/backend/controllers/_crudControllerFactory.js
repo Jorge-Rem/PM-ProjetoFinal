@@ -1,11 +1,12 @@
 const createCrudController = (Model) => {
   return {
-    create: async (req, res) => {
+   create: async (req, res) => {
       try {
         const item = new Model(req.body);
         await item.save();
         res.status(201).json(item);
       } catch (error) {
+        console.error("ERRO AO SALVAR:", error); // <--- ADICIONE ISSO
         res.status(400).json({ error: error.message });
       }
     },

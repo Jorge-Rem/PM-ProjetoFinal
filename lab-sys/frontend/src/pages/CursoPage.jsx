@@ -12,7 +12,7 @@ function CursoPage() {
     nome: '',
     turnos: '',
     instituicaoId: '',
-    status: 'ativo'
+    status: true
   });
   const [editingId, setEditingId] = useState(null);
 
@@ -43,11 +43,21 @@ function CursoPage() {
     e.preventDefault();
     try {
       if (editingId) {
-        await cursoService.update(editingId, formData);
+        const dataToSend = {
+          ...formData,
+          turnos: formData.turnos.split(',').map(t => t.trim()),
+          status: formData.status
+        };
+        await cursoService.update(editingId, dataToSend);
       } else {
-        await cursoService.create(formData);
+        const dataToSend = {
+          ...formData,
+          turnos: formData.turnos.split(',').map(t => t.trim()),
+          status: formData.status
+        };
+        await cursoService.create(dataToSend);
       }
-      setFormData({ nome: '', turnos: '', instituicaoId: '', status: 'ativo' });
+      setFormData({ nome: '', turnos: '', instituicaoId: '', status: true });
       setEditingId(null);
       fetchCursos();
     } catch (error) {
@@ -58,7 +68,7 @@ function CursoPage() {
   const handleEdit = (curso) => {
     setFormData({
       nome: curso.nome,
-      turnos: curso.turnos,
+      turnos: Array.isArray(curso.turnos) ? curso.turnos.join(', ') : curso.turnos,
       instituicaoId: curso.instituicaoId?._id || curso.instituicaoId,
       status: curso.status
     });
@@ -133,10 +143,10 @@ function CursoPage() {
                 <select
                   className="form-input"
                   value={formData.status}
-                  onChange={(e) => setFormData({...formData, status: e.target.value})}
+                  onChange={(e) => setFormData({...formData, status: e.target.value === 'true'})}
                 >
-                  <option value="ativo">Ativo</option>
-                  <option value="inativo">Inativo</option>
+                  <option value={true}>Ativo</option>
+                  <option value={false}>Inativo</option>
                 </select>
               </div>
               <button type="submit" className="btn btn-primary">
@@ -148,7 +158,7 @@ function CursoPage() {
                   className="btn btn-danger btn-sm"
                   onClick={() => {
                     setEditingId(null);
-                    setFormData({ nome: '', turnos: '', instituicaoId: '', status: 'ativo' });
+                    setFormData({ nome: '', turnos: '', instituicaoId: '', status: true });
                   }}
                   style={{ marginLeft: '10px' }}
                 >
@@ -175,11 +185,11 @@ function CursoPage() {
                 {cursos.map((curso) => (
                   <tr key={curso._id}>
                     <td>{curso.nome}</td>
-                    <td>{curso.turnos}</td>
+                    <td>{Array.isArray(curso.turnos) ? curso.turnos.join(', ') : curso.turnos}</td>
                     <td>{curso.instituicaoId?.nome || '-'}</td>
                     <td>
-                      <span className={`status-badge ${curso.status === 'ativo' ? 'status-active' : 'status-inactive'}`}>
-                        {curso.status}
+                      <span className={`status-badge ${curso.status ? 'status-active' : 'status-inactive'}`}>
+                        {curso.status ? 'Ativo' : 'Inativo'}
                       </span>
                     </td>
                     <td>

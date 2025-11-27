@@ -3,6 +3,8 @@ const Aula = require('../models/Aula');
 const aulaController = {
   create: async (req, res) => {
     try {
+      console.log('Dados recebidos:', req.body);
+      
       // Verificação de conflito de laboratório
       const conflitosLab = await Aula.find({
         semestre: req.body.semestre,
@@ -29,8 +31,10 @@ const aulaController = {
 
       const aula = new Aula(req.body);
       await aula.save();
+      console.log('Aula salva:', aula);
       res.status(201).json(aula);
     } catch (error) {
+      console.error('Erro ao criar aula:', error);
       res.status(400).json({ error: error.message });
     }
   },
